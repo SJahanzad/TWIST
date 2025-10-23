@@ -1,4 +1,4 @@
-root_path: /home/yanjieze/projects/g1_wbc/humanoid-motion-imitation/track_dataset/twist_motion_dataset
+root_path: ~/teleop/twist/dataset/track_dataset/twist_motion_dataset
 motions:
 - file: mocap/0.pkl
   weight: 100.0
