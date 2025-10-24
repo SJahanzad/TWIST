@@ -65,8 +65,11 @@ DEFAULT_MIMIC_OBS_TODDY = np.concatenate([
                     ])
                 ])
 
+DEFAULT_MIMIC_OBS_G1_DUMMY = np.zeros(37)
+
 DEFAULT_MIMIC_OBS = {
     "g1": DEFAULT_MIMIC_OBS_G1,
+    "unitree_g1": DEFAULT_MIMIC_OBS_G1_DUMMY,
     "g1_without_wrist_roll": DEFAULT_MIMIC_OBS_G1_WITHOUT_WRIST_ROLL,
     "t1": DEFAULT_MIMIC_OBS_T1,
     "toddy": DEFAULT_MIMIC_OBS_TODDY,
