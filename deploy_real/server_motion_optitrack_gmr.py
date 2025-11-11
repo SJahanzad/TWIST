@@ -32,9 +32,15 @@ class ResetError(Exception):
     """
     pass
 
+def remove_wrist_from_qpos(qpos):
+    return np.concatenate([
+        qpos[:, :26], qpos[:, 28:34], qpos[:, 36:]
+    ], axis=1)
+
 def get_id_data(times, qpos, t0):
     times = np.asarray(times)
     qpos = np.asarray(qpos)
+    qpos = remove_wrist_from_qpos(qpos)
     f = interp1d(times, qpos, axis=0, kind="cubic", fill_value="extrapolate")
     q0 = f(t0)
     # Numerical derivative for qdot
@@ -106,6 +112,11 @@ class ViconDataBuffer:
         return self._buffer[idx]
 
 
+def remove_wrist(dof_pos):
+    return np.concatenate([
+        dof_pos[:20], dof_pos[22:27]
+    ])
+
 def _get_mimic_obs(qpos, qdot):
     """
     Consistent with the original script: converts qpos and qdot into mimic_obs.
@@ -138,7 +149,6 @@ def _get_mimic_obs(qpos, qdot):
         root_ang_vel_relative_yaw,  # root angular velocity in local frame, 1
         dof_pos                # joint angles, 21 for t1, 23 for g1
     ])
-    # print("shape of mimic_obs: ", mimic_obs.shape)
     return mimic_obs
 
 
@@ -257,7 +267,7 @@ class OptiTrackMimicObsServer:
             # use LOOKAHEAD + get_id_data to get qpos, qdot
             times = self.vicon_data_buffer.times
             qpos  = self.vicon_data_buffer.qpos
-            
+
             if self.curr_buffer_idx + LOOKAHEAD >= len(times):
                 # if buffer is not long enough, wait for next frame
                 continue
